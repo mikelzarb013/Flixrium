@@ -40,6 +40,9 @@ class User(Base):
     watch_progress: Mapped[List["WatchProgress"]] = relationship(
         "WatchProgress", back_populates="user", cascade="all, delete-orphan"
     )
+    tracked_media: Mapped[List["TrackedMedia"]] = relationship(
+        "TrackedMedia", back_populates="user", cascade="all, delete-orphan"
+    )
 
 
 class Profile(Base):
@@ -65,6 +68,9 @@ class Profile(Base):
     )
     downloads: Mapped[List["Download"]] = relationship(
         "Download", back_populates="profile", cascade="all, delete-orphan"
+    )
+    tracked_media: Mapped[List["TrackedMedia"]] = relationship(
+        "TrackedMedia", back_populates="profile", cascade="all, delete-orphan"
     )
 
 

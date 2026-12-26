@@ -96,3 +96,32 @@ class WatchlistItemResponse(WatchlistItemBase):
 
     class Config:
         from_attributes = True
+
+
+# Tracked Media (for torrent monitoring)
+class TrackedMediaBase(BaseModel):
+    title: str
+    media_type: str  # "movie" or "tv_show"
+    imdb_id: Optional[str] = None
+    tmdb_id: Optional[int] = None
+    quality: str = "1080p"
+
+
+class TrackedMediaCreate(TrackedMediaBase):
+    pass
+
+
+class TrackedMediaResponse(TrackedMediaBase):
+    id: int
+    user_id: int
+    profile_id: Optional[int] = None
+    status: str
+    magnet_uri: Optional[str] = None
+    torrent_url: Optional[str] = None
+    download_id: Optional[int] = None
+    last_checked: Optional[datetime] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True

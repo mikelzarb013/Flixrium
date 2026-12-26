@@ -149,3 +149,38 @@ class TorrentClient(Base):
     updated_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
     )
+
+
+class TrackedMedia(Base):
+    """Media items users want to track for torrent availability."""
+
+    __tablename__ = "tracked_media"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    profile_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("profiles.id"), nullable=True
+    )
+    title: Mapped[str] = mapped_column(String(300), nullable=False)
+    media_type: Mapped[str] = mapped_column(String(20), nullable=False)  # "movie" or "tv_show"
+    imdb_id: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    tmdb_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    quality: Mapped[str] = mapped_column(String(50), default="1080p")
+    status: Mapped[str] = mapped_column(String(50), default="tracking")  # tracking, found, downloading, completed, not_found
+    magnet_uri: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
+    torrent_url: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
+    download_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("downloads.id"), nullable=True
+    )
+    last_checked: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
+    )
+
+    # Relationships
+    user: Mapped["User"] = relationship("User", back_populates="tracked_media")
+    profile: Mapped[Optional["Profile"]] = relationship(
+        "Profile", back_populates="tracked_media"
+    )
+    download: Mapped[Optional["Download"]] = relationship("Download")

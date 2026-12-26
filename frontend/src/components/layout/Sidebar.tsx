@@ -15,6 +15,7 @@ import {
   Star,
   LogOut,
   ArrowLeft,
+  Magnet,
   type LucideProps,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
@@ -63,6 +64,7 @@ export function Sidebar() {
     { icon: Download, label: 'Downloads', href: '/downloads' },
     { icon: Bell, label: 'Activity', href: '/activity' },
     { icon: Star, label: 'Watchlist', href: '/watchlist' },
+    { icon: Magnet, label: 'Tracked Media', href: '/tracked-media' },
     { icon: Cog, label: 'Settings', href: '/settings' },
   ]
 

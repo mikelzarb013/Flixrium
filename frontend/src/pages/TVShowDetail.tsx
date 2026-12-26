@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { mediaAPI } from '@/services/api'
 import { torrentAPI } from '@/services/api'
+import { trackedMediaAPI } from '@/services/api'
 import { TVShow } from '@/types'
 import {
   Play,
@@ -14,6 +15,7 @@ import {
   Tv,
   AlertTriangle,
   Magnet,
+  Plus,
 } from 'lucide-react'
 
 export default function TVShowDetail() {
@@ -24,9 +26,11 @@ export default function TVShowDetail() {
   const [downloading, setDownloading] = useState(false)
   const [quality, setQuality] = useState('1080p')
   const [error, setError] = useState<string | null>(null)
+  const [isTracking, setIsTracking] = useState(false)
 
   useEffect(() => {
     loadShow()
+    checkTracking()
   }, [id])
 
   const loadShow = async () => {
@@ -42,6 +46,38 @@ export default function TVShowDetail() {
       console.error('Failed to load TV show', error)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const checkTracking = async () => {
+    try {
+      const res = await trackedMediaAPI.getTrackedMedia({ limit: 100 })
+      const alreadyTracked = res.data.some(
+        (t: any) => t.media_type === 'tv_show' && t.title === show?.title
+      )
+      setIsTracking(alreadyTracked)
+    } catch (e) {
+      // Ignore
+    }
+  }
+
+  const handleTrack = async () => {
+    if (!show) return
+    try {
+      await trackedMediaAPI.addTrackedMedia({
+        title: show.title,
+        media_type: 'tv_show',
+        tmdb_id: show.tmdb_id,
+        imdb_id: show.imdb_id,
+        quality,
+      })
+      setIsTracking(true)
+    } catch (err: any) {
+      if (err.response?.status === 400) {
+        setIsTracking(true)
+      } else {
+        setError(err.response?.data?.detail || 'Failed to add to tracking')
+      }
     }
   }
 
@@ -224,6 +260,22 @@ export default function TVShowDetail() {
               )}
 
               <div className="flex gap-3">
+                <button
+                  onClick={handleTrack}
+                  disabled={isTracking}
+                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                    isTracking
+                      ? 'bg-accent-500 text-white shadow-lg shadow-accent-500/30'
+                      : 'bg-white/10 border border-white/10 text-label-2 hover:bg-white/20 hover:text-white'
+                  }`}
+                >
+                  {isTracking ? (
+                    <Magnet className="w-5 h-5" />
+                  ) : (
+                    <Plus className="w-5 h-5" />
+                  )}
+                  {isTracking ? 'Tracking' : 'Track for Torrents'}
+                </button>
                 <button className="btn-secondary flex-1 flex items-center justify-center gap-2">
                   <Star className="w-5 h-5" />
                   Add to Watchlist

@@ -188,3 +188,27 @@ export const watchProgressAPI = {
     completed?: boolean
   }) => api.post('/v1/watch-progress/', data),
 }
+
+// Tracked Media API (torrent monitoring)
+export const trackedMediaAPI = {
+  getTrackedMedia: (params?: {
+    skip?: number
+    limit?: number
+    status?: string
+  }) => api.get('/v1/tracked-media/', { params }),
+  addTrackedMedia: (data: {
+    title: string
+    media_type: string
+    imdb_id?: string
+    tmdb_id?: number
+    quality?: string
+  }) => api.post('/v1/tracked-media/', data),
+  updateTrackedMedia: (id: number, data: {
+    title?: string
+    media_type?: string
+    imdb_id?: string
+    tmdb_id?: number
+    quality?: string
+  }) => api.put(`/v1/tracked-media/${id}`, data),
+  deleteTrackedMedia: (id: number) => api.delete(`/v1/tracked-media/${id}`),
+}

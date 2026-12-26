@@ -18,6 +18,7 @@ import Settings from '@/pages/Settings'
 import MovieDetail from '@/pages/MovieDetail'
 import TVShowDetail from '@/pages/TVShowDetail'
 import Watch from '@/pages/Watch'
+import TrackedMedia from '@/pages/TrackedMedia'
 import Login from '@/pages/Login'
 import Register from '@/pages/Register'
 
@@ -62,6 +63,7 @@ function AppWithAuth() {
               <Route path="/movies/:id" element={<MovieDetail />} />
               <Route path="/tv-shows/:id" element={<TVShowDetail />} />
               <Route path="/watch/:id" element={<Watch />} />
+              <Route path="/tracked-media" element={<TrackedMedia />} />
             </Routes>
           </main>
         </div>
@@ -83,6 +85,7 @@ function AppWithAuth() {
             <Route path="/movies/:id" element={<MovieDetail />} />
             <Route path="/tv-shows/:id" element={<TVShowDetail />} />
             <Route path="/watch/:id" element={<Watch />} />
+            <Route path="/tracked-media" element={<TrackedMedia />} />
           </Routes>
         </main>
         <MobileTabBar />
