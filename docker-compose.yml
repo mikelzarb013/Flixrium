@@ -1,0 +1,44 @@
+# FLIXRIUM Docker Compose
+version: '3.8'
+
+services:
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: flixrium-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:///./data/flixrium.db
+      - SECRET_KEY=${SECRET_KEY:-flixrium-secret-key-change-in-production}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=43200
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000
+      - DEMO_DATA_ENABLED=true
+    volumes:
+      - ./backend/data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: flixrium-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8000/api
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  backend_data:
