@@ -116,6 +116,42 @@ export const downloadAPI = {
   deleteDownload: (id: number) => api.delete(`/v1/downloads/${id}`),
 }
 
+// Torrent API
+export const torrentAPI = {
+  getClient: () => api.get('/v1/torrents/client'),
+  createClient: (data: {
+    client_type: string
+    host: string
+    port: number
+    username?: string
+    password?: string
+    base_path?: string
+  }) => api.post('/v1/torrents/client', data),
+  updateClient: (id: number, data: {
+    client_type?: string
+    host?: string
+    port?: number
+    username?: string
+    password?: string
+    base_path?: string
+  }) => api.put(`/v1/torrents/client/${id}`, data),
+  deleteClient: (id: number) => api.delete(`/v1/torrents/client/${id}`),
+  testConnection: () => api.get('/v1/torrents/test'),
+  addTorrent: (data: {
+    magnet_uri?: string
+    torrent_url?: string
+    title?: string
+    media_type?: string
+    quality?: string
+    save_path?: string
+  }) => api.post('/v1/torrents/add', data),
+  listDownloads: (params?: { skip?: number; limit?: number }) =>
+    api.get('/v1/torrents/downloads', { params }),
+  syncTorrents: () => api.post('/v1/torrents/sync'),
+  removeDownload: (id: number, delete_files?: boolean) =>
+    api.delete(`/v1/torrents/${id}`, { params: { delete_files } }),
+}
+
 // Activity API
 export const activityAPI = {
   getActivity: (params?: { skip?: number; limit?: number }) =>

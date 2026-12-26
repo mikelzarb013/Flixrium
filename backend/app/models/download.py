@@ -130,3 +130,22 @@ class WatchlistItem(Base):
     )
     movie: Mapped[Optional["Movie"]] = relationship("Movie", back_populates="watchlist_items")
     tv_show: Mapped[Optional["TVShow"]] = relationship("TVShow", back_populates="watchlist_items")
+
+
+class TorrentClient(Base):
+    """Torrent client configuration model."""
+
+    __tablename__ = "torrent_clients"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    client_type: Mapped[str] = mapped_column(String(50), nullable=False)  # "qbittorrent" or "transmission"
+    host: Mapped[str] = mapped_column(String(255), nullable=False)
+    port: Mapped[int] = mapped_column(nullable=False)
+    username: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    password: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    base_path: Mapped[str] = mapped_column(String(255), default="")
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
+    )

@@ -2,11 +2,19 @@
 import { useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import { UserSettings } from '@/types'
-import { Cog, Globe, Bell, Play, User as UserIcon, Download as DownloadIcon } from 'lucide-react'
+import { torrentAPI } from '@/services/api'
+import { Cog, Globe, Bell, Play, User as UserIcon, Download as DownloadIcon, AlertCircle, CheckCircle2, X, Magnet } from 'lucide-react'
 
 export default function Settings() {
   const { settings, updateSettings, user, profiles } = useAuth()
   const [editing, setEditing] = useState(false)
+  const [torrentTestStatus, setTorrentTestStatus] = useState<{
+    connected: boolean
+    client?: string
+    torrent_count?: number
+    message?: string
+    error?: string
+  } | null>(null)
 
   if (!settings || !user) {
     return (
@@ -34,6 +42,45 @@ export default function Settings() {
       })
     } catch (error) {
       console.error('Failed to update settings', error)
+    }
+  }
+
+  const handleSaveTorrentClient = async () => {
+    const clientType = (document.getElementById('torrent-client-type') as HTMLSelectElement)?.value
+    const host = (document.getElementById('torrent-host') as HTMLInputElement)?.value
+    const port = parseInt((document.getElementById('torrent-port') as HTMLInputElement)?.value || '8080')
+    const username = (document.getElementById('torrent-username') as HTMLInputElement)?.value || undefined
+    const password = (document.getElementById('torrent-password') as HTMLInputElement)?.value || undefined
+    const basePath = (document.getElementById('torrent-base-path') as HTMLInputElement)?.value || undefined
+
+    try {
+      await torrentAPI.createClient({
+        client_type: clientType,
+        host,
+        port,
+        username,
+        password,
+        base_path: basePath,
+      })
+      setTorrentTestStatus(null)
+    } catch (error: any) {
+      setTorrentTestStatus({
+        connected: false,
+        error: error.response?.data?.detail || 'Failed to save torrent client',
+      })
+    }
+  }
+
+  const handleTestTorrentConnection = async () => {
+    setTorrentTestStatus(null)
+    try {
+      const res = await torrentAPI.testConnection()
+      setTorrentTestStatus(res.data)
+    } catch (error: any) {
+      setTorrentTestStatus({
+        connected: false,
+        error: error.response?.data?.detail || 'Connection test failed',
+      })
     }
   }
 
@@ -223,6 +270,107 @@ export default function Settings() {
                   max="10"
                 />
               </div>
+            </div>
+          </section>
+
+          {/* Torrent Client Configuration Section */}
+          <section className="glass-card p-8">
+            <div className="flex items-center gap-4 mb-8">
+              <Magnet className="w-5 h-5 text-accent-400" />
+              <h2 className="text-headline font-semibold text-white">Torrent Client</h2>
+            </div>
+            <div className="space-y-6">
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-label-3 mb-2 font-semibold">Client Type</label>
+                <select
+                  id="torrent-client-type"
+                  className="input-field w-full"
+                  defaultValue="qbittorrent"
+                >
+                  <option value="qbittorrent">qBittorrent</option>
+                  <option value="transmission">Transmission</option>
+                </select>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-label-3 mb-2 font-semibold">Host</label>
+                  <input
+                    id="torrent-host"
+                    type="text"
+                    className="input-field"
+                    defaultValue="localhost"
+                    placeholder="localhost"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-label-3 mb-2 font-semibold">Port</label>
+                  <input
+                    id="torrent-port"
+                    type="number"
+                    className="input-field"
+                    defaultValue="8080"
+                    placeholder="8080"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-label-3 mb-2 font-semibold">Username</label>
+                  <input
+                    id="torrent-username"
+                    type="text"
+                    className="input-field"
+                    placeholder="admin"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-label-3 mb-2 font-semibold">Password</label>
+                  <input
+                    id="torrent-password"
+                    type="password"
+                    className="input-field"
+                    placeholder="••••••••"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-label-3 mb-2 font-semibold">Base Path (optional)</label>
+                <input
+                  id="torrent-base-path"
+                  type="text"
+                  className="input-field"
+                  placeholder="/api"
+                />
+              </div>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={handleSaveTorrentClient}
+                  className="btn-primary flex-1"
+                >
+                  Save Torrent Client
+                </button>
+                <button
+                  type="button"
+                  onClick={handleTestTorrentConnection}
+                  className="btn-secondary flex-1"
+                >
+                  Test Connection
+                </button>
+              </div>
+              {torrentTestStatus && (
+                <div className={`mt-4 p-3 rounded-xl text-sm ${torrentTestStatus.connected ? 'bg-green-500/10 border border-green-500/20 text-green-400' : 'bg-red-500/10 border border-red-500/20 text-red-400'}`}>
+                  {torrentTestStatus.connected ? (
+                    <span>
+                      <CheckCircle2 className="w-4 h-4 mr-2" /> Connected to {String(torrentTestStatus.client)} ({String(torrentTestStatus.torrent_count)} torrents)
+                    </span>
+                  ) : (
+                    <span>
+                      <AlertCircle className="w-4 h-4 mr-2" /> {String(torrentTestStatus.message ?? torrentTestStatus.error ?? 'Connection failed')}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </section>
 

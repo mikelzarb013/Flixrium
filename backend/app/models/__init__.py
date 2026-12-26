@@ -14,4 +14,4 @@ from app.models.media import (
     Collection,
     CollectionItem,
 )  # noqa: F401
-from app.models.download import Download, Activity, WatchProgress, WatchlistItem  # noqa: F401
+from app.models.download import Download, Activity, WatchProgress, WatchlistItem, TorrentClient  # noqa: F401

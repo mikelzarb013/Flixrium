@@ -110,3 +110,54 @@ class UserSettingsResponse(UserSettingsBase):
 
     class Config:
         from_attributes = True
+
+
+# Torrent client configuration schemas
+class TorrentClientBase(BaseModel):
+    client_type: str  # "qbittorrent" or "transmission"
+    host: str
+    port: int
+    username: Optional[str] = None
+    password: Optional[str] = None
+    base_path: str = ""
+
+
+class TorrentClientCreate(TorrentClientBase):
+    pass
+
+
+class TorrentClientUpdate(BaseModel):
+    client_type: Optional[str] = None
+    host: Optional[str] = None
+    port: Optional[int] = None
+    username: Optional[str] = None
+    password: Optional[str] = None
+    base_path: Optional[str] = None
+
+
+class TorrentClientResponse(TorrentClientBase):
+    id: int
+    is_active: bool
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class TorrentTestResponse(BaseModel):
+    configured: bool
+    connected: bool = False
+    client: Optional[str] = None
+    torrent_count: Optional[int] = None
+    message: Optional[str] = None
+    error: Optional[str] = None
+
+
+class TorrentAddRequest(BaseModel):
+    magnet_uri: Optional[str] = None
+    torrent_url: Optional[str] = None
+    title: Optional[str] = None
+    media_type: str = "movie"
+    quality: str = "1080p"
+    save_path: Optional[str] = None
