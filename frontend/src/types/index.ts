@@ -64,6 +64,10 @@ export interface Movie {
   created_at: string
   updated_at?: string
   genres: Genre[]
+  torrent_info?: {
+    magnet_uri?: string
+    quality_options?: string[]
+  }
 }
 
 export interface TVShow {
@@ -89,6 +93,10 @@ export interface TVShow {
   created_at: string
   updated_at?: string
   genres: Genre[]
+  torrent_info?: {
+    magnet_uri?: string
+    quality_options?: string[]
+  }
 }
 
 export interface TVSeason {

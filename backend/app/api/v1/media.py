@@ -39,6 +39,7 @@ def _map_movie_response(movie: Movie) -> MovieResponse:
         tmdb_id=movie.tmdb_id,
         adult=movie.adult,
         is_demo=movie.is_demo,
+        torrent_info=movie.torrent_info,
         created_at=movie.created_at,
         updated_at=movie.updated_at,
         genres=[
@@ -70,6 +71,7 @@ def _map_tv_show_response(show: TVShow) -> TVShowResponse:
         tmdb_id=show.tmdb_id,
         adult=show.adult,
         is_demo=show.is_demo,
+        torrent_info=show.torrent_info,
         created_at=show.created_at,
         updated_at=show.updated_at,
         genres=[

@@ -2,14 +2,28 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { mediaAPI } from '@/services/api'
+import { torrentAPI } from '@/services/api'
 import { TVShow } from '@/types'
-import { Play, Star, Clock, Info, Download, ChevronLeft, Tv } from 'lucide-react'
+import {
+  Play,
+  Star,
+  Clock,
+  Info,
+  Download,
+  ChevronLeft,
+  Tv,
+  AlertTriangle,
+  Magnet,
+} from 'lucide-react'
 
 export default function TVShowDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const [show, setShow] = useState<TVShow | null>(null)
   const [loading, setLoading] = useState(true)
+  const [downloading, setDownloading] = useState(false)
+  const [quality, setQuality] = useState('1080p')
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     loadShow()
@@ -19,10 +33,39 @@ export default function TVShowDetail() {
     try {
       const res = await mediaAPI.getTVShow(Number(id))
       setShow(res.data)
+      if (res.data.torrent_info?.quality_options?.includes('1080p')) {
+        setQuality('1080p')
+      } else if (res.data.torrent_info?.quality_options?.[0]) {
+        setQuality(res.data.torrent_info.quality_options[0])
+      }
     } catch (error) {
       console.error('Failed to load TV show', error)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleDownload = async () => {
+    if (!show?.torrent_info?.magnet_uri) {
+      setError('No torrent source available for this TV show')
+      return
+    }
+    if (!quality) return
+
+    setDownloading(true)
+    setError(null)
+    try {
+      await torrentAPI.addTorrent({
+        magnet_uri: show.torrent_info.magnet_uri,
+        title: show.title,
+        media_type: 'tv_show',
+        quality,
+      })
+      navigate('/downloads')
+    } catch (err: any) {
+      setError(err.response?.data?.detail || 'Failed to start download')
+    } finally {
+      setDownloading(false)
     }
   }
 
@@ -33,6 +76,8 @@ export default function TVShowDetail() {
       </div>
     )
   }
+
+  const hasTorrentSource = !!show.torrent_info?.magnet_uri
 
   return (
     <div className="min-h-screen relative">
@@ -71,6 +116,13 @@ export default function TVShowDetail() {
                 <Download className="w-5 h-5" />
               </button>
             </div>
+
+            {!hasTorrentSource && (
+              <div className="mt-4 p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-300 text-xs text-center">
+                <AlertTriangle className="w-4 h-4 mx-auto mb-2" />
+                No torrent source available
+              </div>
+            )}
           </div>
 
           <div className="lg:col-span-8 space-y-6">
@@ -118,15 +170,73 @@ export default function TVShowDetail() {
                   </span>
                 )}
               </div>
+
+              {/* Download Section */}
+              {hasTorrentSource && (
+                <div className="glass-card p-6 mb-6">
+                  <h3 className="text-headline font-semibold text-white mb-4 flex items-center gap-2">
+                    <Magnet className="w-5 h-5 text-accent-400" />
+                    Download TV Show
+                  </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-[11px] text-label-3 uppercase tracking-wider mb-2 font-semibold">
+                        Quality
+                      </label>
+                      <div className="flex gap-2">
+                        {(show.torrent_info.quality_options || ['1080p']).map((q) => (
+                          <button
+                            key={q}
+                            onClick={() => setQuality(q)}
+                            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+                              quality === q
+                                ? 'bg-accent-600 text-white border border-accent-400'
+                                : 'bg-white/10 text-label-2 border border-white/10 hover:bg-white/20 hover:text-white'
+                            }`}
+                          >
+                            {q}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <button
+                      onClick={handleDownload}
+                      disabled={downloading}
+                      className="w-full py-4 bg-accent-600 hover:bg-accent-700 disabled:bg-accent-600/50 text-white rounded-xl font-semibold transition-colors flex items-center justify-center gap-2"
+                    >
+                      {downloading ? (
+                        <span>
+                          <Magnet className="w-5 h-5 animate-spin" />
+                          Starting Download...
+                        </span>
+                      ) : (
+                        <span>
+                          <Download className="w-5 h-5" />
+                          Start Download ({quality})
+                        </span>
+                      )}
+                    </button>
+                    <p className="text-[11px] text-label-3">
+                      This will add the TV show to your download queue via your configured torrent client.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <div className="flex gap-3">
                 <button className="btn-secondary flex-1 flex items-center justify-center gap-2">
                   <Star className="w-5 h-5" />
                   Add to Watchlist
                 </button>
-                <button className="btn-ghost flex-1 flex items-center justify-center gap-2">
-                  <Download className="w-5 h-5" />
-                  Download
-                </button>
+                {!hasTorrentSource && (
+                  <button
+                    className="btn-ghost flex-1 flex items-center justify-center gap-2 opacity-50 cursor-not-allowed"
+                    title="No torrent source available"
+                  >
+                    <Download className="w-5 h-5" />
+                    Download
+                  </button>
+                )}
               </div>
             </div>
 
@@ -151,6 +261,12 @@ export default function TVShowDetail() {
                 </div>
               </div>
             </div>
+
+            {error && (
+              <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm">
+                {error}
+              </div>
+            )}
           </div>
         </div>
       </div>

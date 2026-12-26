@@ -34,6 +34,7 @@ class MovieBase(BaseModel):
     imdb_id: Optional[str] = None
     tmdb_id: Optional[int] = None
     adult: bool = False
+    torrent_info: Optional[dict] = None
 
 
 class MovieCreate(MovieBase):
@@ -70,6 +71,7 @@ class TVShowBase(BaseModel):
     imdb_id: Optional[str] = None
     tmdb_id: Optional[int] = None
     adult: bool = False
+    torrent_info: Optional[dict] = None
 
 
 class TVShowResponse(TVShowBase):
