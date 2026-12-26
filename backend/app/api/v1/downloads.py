@@ -1,12 +1,15 @@
 """Download management routes."""
 
+import os
 from typing import Annotated, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 
 from app.core.dependencies import get_db, get_current_user
+from app.core.config import settings
 from app.models.download import Download
 from app.models.user import User
 from app.schemas.download import DownloadResponse, DownloadCreate, DownloadUpdate
@@ -113,3 +116,47 @@ async def delete_download(
 
     await db.delete(download)
     await db.commit()
+
+
+@router.get("/{download_id}/stream")
+async def stream_download(
+    download_id: int,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: AsyncSession = Depends(get_db),
+):
+    """Stream a completed download file for playback."""
+    result = await db.execute(
+        select(Download).where(
+            Download.id == download_id, Download.user_id == current_user.id
+        )
+    )
+    download = result.scalar_one_or_none()
+    if not download:
+        raise HTTPException(status_code=404, detail="Download not found")
+
+    if download.status != "completed":
+        raise HTTPException(
+            status_code=400,
+            detail=f"Download not ready. Status: {download.status}",
+        )
+
+    save_path = download.save_path
+    if not save_path or not os.path.exists(save_path):
+        raise HTTPException(status_code=404, detail="Download file not found on disk")
+
+    # Determine media type
+    ext = os.path.splitext(save_path)[1].lower()
+    media_type_map = {
+        ".mp4": "video/mp4",
+        ".mkv": "video/x-matroska",
+        ".avi": "video/x-msvideo",
+        ".webm": "video/webm",
+        ".mov": "video/quicktime",
+    }
+    media_type = media_type_map.get(ext, "application/octet-stream")
+
+    return FileResponse(
+        path=save_path,
+        media_type=media_type,
+        filename=os.path.basename(save_path),
+    )

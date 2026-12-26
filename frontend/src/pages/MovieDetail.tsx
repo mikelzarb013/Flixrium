@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   AlertTriangle,
   Magnet,
+  PlayCircle,
 } from 'lucide-react'
 
 export default function MovieDetail() {
@@ -110,9 +111,15 @@ export default function MovieDetail() {
               />
             </div>
             <div className="mt-6 flex gap-3">
-              <button className="btn-primary flex-1 flex items-center justify-center gap-2">
-                <Play className="w-5 h-5" />
-                Play
+              <button
+                onClick={() => navigate(`/watch/${movie.id}`)}
+                disabled={!hasTorrentSource}
+                className={`btn-primary flex-1 flex items-center justify-center gap-2 ${
+                  !hasTorrentSource ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
+              >
+                <PlayCircle className="w-5 h-5" />
+                Watch
               </button>
               <button
                 className="btn-secondary w-14 flex items-center justify-center"

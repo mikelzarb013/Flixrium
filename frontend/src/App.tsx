@@ -17,6 +17,7 @@ import Watchlist from '@/pages/Watchlist'
 import Settings from '@/pages/Settings'
 import MovieDetail from '@/pages/MovieDetail'
 import TVShowDetail from '@/pages/TVShowDetail'
+import Watch from '@/pages/Watch'
 import Login from '@/pages/Login'
 import Register from '@/pages/Register'
 
@@ -60,6 +61,7 @@ function AppWithAuth() {
               <Route path="/settings" element={<Settings />} />
               <Route path="/movies/:id" element={<MovieDetail />} />
               <Route path="/tv-shows/:id" element={<TVShowDetail />} />
+              <Route path="/watch/:id" element={<Watch />} />
             </Routes>
           </main>
         </div>
@@ -80,6 +82,7 @@ function AppWithAuth() {
             <Route path="/settings" element={<Settings />} />
             <Route path="/movies/:id" element={<MovieDetail />} />
             <Route path="/tv-shows/:id" element={<TVShowDetail />} />
+            <Route path="/watch/:id" element={<Watch />} />
           </Routes>
         </main>
         <MobileTabBar />
